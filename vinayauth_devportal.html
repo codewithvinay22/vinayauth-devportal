@@ -1,0 +1,1377 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VinayAuth // DevPortal [UP__83]</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#050811',
+                            surface: '#0b1021',
+                            card: '#0f172a',
+                            border: '#1e293b',
+                            cyan: '#06b6d4',
+                            electric: '#22d3ee',
+                            indigo: '#6366f1',
+                            violet: '#8b5cf6'
+                        }
+                    },
+                    animation: {
+                        'fade-in': 'fadeIn 0.25s ease-out forwards',
+                        'slide-up': 'slideUp 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-slow': 'pulse 3.5s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) both',
+                    },
+                    keyframes: {
+                        fadeIn: {
+                            '0%': { opacity: '0' },
+                            '100%': { opacity: '1' },
+                        },
+                        slideUp: {
+                            '0%': { opacity: '0', transform: 'translateY(14px)' },
+                            '100%': { opacity: '1', transform: 'translateY(0)' },
+                        },
+                        shake: {
+                            '10%, 90%': { transform: 'translate3d(-1px, 0, 0)' },
+                            '20%, 80%': { transform: 'translate3d(2px, 0, 0)' },
+                            '30%, 50%, 70%': { transform: 'translate3d(-3px, 0, 0)' },
+                            '40%, 60%': { transform: 'translate3d(3px, 0, 0)' }
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-cyber-bg text-slate-100 font-sans antialiased min-h-screen flex flex-col justify-between selection:bg-cyan-500 selection:text-slate-950 overflow-x-hidden">
+
+    <!-- Cyber Grid & Lightning Glow Background -->
+    <div class="fixed inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute inset-0 opacity-[0.07]" style="background-image: linear-gradient(to right, #22d3ee 1px, transparent 1px), linear-gradient(to bottom, #22d3ee 1px, transparent 1px); background-size: 40px 40px;"></div>
+        <div class="absolute -top-36 -right-24 w-[28rem] h-[28rem] rounded-full bg-cyan-500/15 blur-3xl animate-pulse-slow"></div>
+        <div class="absolute top-1/2 -left-32 w-[26rem] h-[26rem] rounded-full bg-indigo-600/20 blur-3xl"></div>
+        <div class="absolute bottom-0 right-1/4 w-80 h-80 rounded-full bg-violet-600/10 blur-3xl"></div>
+    </div>
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Top Cyber Navigation Header -->
+    <header class="w-full border-b border-slate-800/80 bg-cyber-bg/80 backdrop-blur-xl sticky top-0 z-30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <!-- Brand & Regional Tag -->
+            <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-slate-950 flex items-center justify-center shadow-lg shadow-cyan-500/25">
+                    <i data-lucide="zap" class="w-5 h-5 fill-slate-950"></i>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span class="font-mono font-bold text-base sm:text-lg tracking-tight text-white">VinayAuth<span class="text-cyan-400"> // DevPortal</span></span>
+                    <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">
+                        UP__83
+                    </span>
+                </div>
+            </div>
+
+            <!-- Logged-out Quick Fill Helper -->
+            <div id="header-demo-badge" class="flex items-center gap-2">
+                <button type="button" id="fill-demo-btn" class="text-xs font-mono font-medium px-3.5 py-2 rounded-xl bg-cyan-500/10 hover:bg-cyan-500/20 text-cyan-300 border border-cyan-500/30 hover:border-cyan-400/60 transition-all flex items-center gap-1.5 shadow-sm shadow-cyan-500/10">
+                    <i data-lucide="terminal" class="w-3.5 h-3.5 text-cyan-400"></i>
+                    <span>Quick Fill Vinay's Profile</span>
+                </button>
+            </div>
+
+            <!-- Logged-in Header Controls -->
+            <div id="header-user-actions" class="hidden items-center gap-2.5 sm:gap-3">
+                <span class="hidden md:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-mono bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>JWT ACTIVE</span>
+                </span>
+                <span id="header-user-greeting" class="text-xs sm:text-sm font-mono text-slate-300 hidden sm:inline"></span>
+                <button type="button" id="header-logout-btn" class="text-xs font-mono font-semibold px-3 py-2 rounded-xl border border-slate-700 bg-slate-900/80 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/40 text-slate-300 transition-all flex items-center gap-1.5">
+                    <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                    <span>Disconnect</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Viewport Container -->
+    <main class="flex-grow flex items-center justify-center p-4 sm:p-6 my-4">
+
+        <!-- ========================================== -->
+        <!-- 1. CYBER AUTHENTICATION PORTAL             -->
+        <!-- ========================================== -->
+        <div id="auth-view" class="w-full max-w-md animate-slide-up">
+            <div class="bg-cyber-surface/90 backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/60 border border-slate-800/90 overflow-hidden relative">
+                <!-- Top Neon Accent Line -->
+                <div class="h-1 w-full bg-gradient-to-r from-cyan-400 via-indigo-500 to-violet-500"></div>
+
+                <!-- Mode Switcher Tabs -->
+                <div class="grid grid-cols-2 border-b border-slate-800 bg-slate-950/60 p-1.5 gap-1.5">
+                    <button type="button" id="tab-login" class="py-2.5 text-xs sm:text-sm font-mono font-semibold rounded-xl transition-all bg-slate-900 text-cyan-400 border border-cyan-500/30 shadow-sm">
+                        &gt; Sign In
+                    </button>
+                    <button type="button" id="tab-register" class="py-2.5 text-xs sm:text-sm font-mono font-semibold rounded-xl transition-all text-slate-400 hover:text-slate-200 border border-transparent">
+                        + Create Account
+                    </button>
+                </div>
+
+                <div class="p-6 sm:p-8">
+                    <!-- Inline Feedback Banner -->
+                    <div id="auth-banner" class="hidden mb-5 p-3.5 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 animate-fade-in">
+                        <i id="auth-banner-icon" data-lucide="alert-circle" class="w-4 h-4 mt-0.5 shrink-0"></i>
+                        <span id="auth-banner-text" class="leading-snug"></span>
+                    </div>
+
+                    <!-- SIGN IN FORM -->
+                    <form id="login-form" class="space-y-4" novalidate>
+                        <div class="mb-6">
+                            <div class="flex items-center justify-between">
+                                <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Authenticate Session</h1>
+                                <span class="text-[11px] font-mono text-cyan-400/80 bg-cyan-500/10 px-2 py-0.5 rounded border border-cyan-500/20">SHA-256 + JWT</span>
+                            </div>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">Sign in to access your developer workspace &amp; API telemetry.</p>
+                        </div>
+
+                        <!-- Email Input -->
+                        <div>
+                            <label for="login-email" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Developer Email</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                                    <i data-lucide="mail" class="w-4 h-4"></i>
+                                </div>
+                                <input type="email" id="login-email" required placeholder="vinay@studytracker.dev"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 focus:border-cyan-400 transition-all">
+                            </div>
+                            <p id="login-email-error" class="hidden text-xs text-rose-400 mt-1.5"></p>
+                        </div>
+
+                        <!-- Password Input -->
+                        <div>
+                            <div class="flex items-center justify-between mb-1.5">
+                                <label for="login-password" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400">Access Key / Password</label>
+                                <button type="button" id="forgot-password-btn" class="text-xs font-mono text-cyan-400 hover:text-cyan-300">Hint?</button>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                                    <i data-lucide="key-round" class="w-4 h-4"></i>
+                                </div>
+                                <input type="password" id="login-password" required placeholder="••••••••••••"
+                                    class="w-full pl-10 pr-11 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 focus:border-cyan-400 transition-all">
+                                <button type="button" data-toggle-password="login-password" aria-label="Toggle password visibility"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-cyan-400 transition-colors">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <p id="login-password-error" class="hidden text-xs text-rose-400 mt-1.5"></p>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="login-submit-btn"
+                            class="w-full mt-3 py-3 px-4 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 active:scale-[0.99] text-slate-950 font-bold text-sm rounded-xl shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2">
+                            <span>Initialize Session</span>
+                            <i data-lucide="zap" class="w-4 h-4 fill-slate-950"></i>
+                        </button>
+
+                        <!-- Reset Local DB Option -->
+                        <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-500">
+                            <span>Storage: localStorage (Crypto SHA-256)</span>
+                            <button type="button" id="reset-storage-btn" class="text-slate-400 hover:text-rose-400 underline underline-offset-2">Reset Seed DB</button>
+                        </div>
+                    </form>
+
+                    <!-- CREATE ACCOUNT FORM (Hidden by default) -->
+                    <form id="register-form" class="hidden space-y-4" novalidate>
+                        <div class="mb-5">
+                            <h1 class="text-xl sm:text-2xl font-bold text-white tracking-tight">Provision Developer ID</h1>
+                            <p class="text-xs sm:text-sm text-slate-400 mt-1">Register a new developer account with client-side SHA-256 hashing.</p>
+                        </div>
+
+                        <!-- Full Name -->
+                        <div>
+                            <label for="reg-name" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Display Name / Handle</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                                    <i data-lucide="user" class="w-4 h-4"></i>
+                                </div>
+                                <input type="text" id="reg-name" required placeholder="Vinay"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 focus:border-cyan-400 transition-all">
+                            </div>
+                            <p id="reg-name-error" class="hidden text-xs text-rose-400 mt-1.5"></p>
+                        </div>
+
+                        <!-- Email -->
+                        <div>
+                            <label for="reg-email" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Email Address</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                                    <i data-lucide="mail" class="w-4 h-4"></i>
+                                </div>
+                                <input type="email" id="reg-email" required placeholder="dev@studytracker.dev"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 focus:border-cyan-400 transition-all">
+                            </div>
+                            <p id="reg-email-error" class="hidden text-xs text-rose-400 mt-1.5"></p>
+                        </div>
+
+                        <!-- Password + Live Strength Meter -->
+                        <div>
+                            <label for="reg-password" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Password</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                                    <i data-lucide="lock" class="w-4 h-4"></i>
+                                </div>
+                                <input type="password" id="reg-password" required placeholder="Create strong password"
+                                    class="w-full pl-10 pr-11 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 focus:border-cyan-400 transition-all">
+                                <button type="button" data-toggle-password="reg-password" aria-label="Toggle password visibility"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-cyan-400 transition-colors">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+
+                            <!-- Strength Indicator -->
+                            <div class="mt-2.5">
+                                <div class="flex items-center justify-between text-xs font-mono mb-1">
+                                    <span class="text-slate-500">Entropy Check:</span>
+                                    <span id="strength-label" class="font-semibold text-slate-500">IDLE</span>
+                                </div>
+                                <div class="h-1.5 w-full bg-slate-900 rounded-full overflow-hidden flex gap-1">
+                                    <div id="strength-bar-1" class="h-full w-1/4 bg-slate-800 transition-all duration-300 rounded-full"></div>
+                                    <div id="strength-bar-2" class="h-full w-1/4 bg-slate-800 transition-all duration-300 rounded-full"></div>
+                                    <div id="strength-bar-3" class="h-full w-1/4 bg-slate-800 transition-all duration-300 rounded-full"></div>
+                                    <div id="strength-bar-4" class="h-full w-1/4 bg-slate-800 transition-all duration-300 rounded-full"></div>
+                                </div>
+                                <ul class="mt-2 grid grid-cols-2 gap-1 text-[11px] font-mono text-slate-500">
+                                    <li id="req-length" class="flex items-center gap-1"><i data-lucide="circle" class="w-3 h-3"></i> 8+ chars</li>
+                                    <li id="req-upper" class="flex items-center gap-1"><i data-lucide="circle" class="w-3 h-3"></i> Uppercase</li>
+                                    <li id="req-number" class="flex items-center gap-1"><i data-lucide="circle" class="w-3 h-3"></i> Number</li>
+                                    <li id="req-special" class="flex items-center gap-1"><i data-lucide="circle" class="w-3 h-3"></i> Symbol</li>
+                                </ul>
+                            </div>
+                            <p id="reg-password-error" class="hidden text-xs text-rose-400 mt-1.5"></p>
+                        </div>
+
+                        <!-- Confirm Password -->
+                        <div>
+                            <label for="reg-confirm-password" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Confirm Password</label>
+                            <div class="relative">
+                                <div class="absolute inset-y-0 left-0 pl-3.5 flex items-center pointer-events-none text-slate-500">
+                                    <i data-lucide="shield-check" class="w-4 h-4"></i>
+                                </div>
+                                <input type="password" id="reg-confirm-password" required placeholder="Repeat password"
+                                    class="w-full pl-10 pr-11 py-2.5 bg-slate-950/80 border border-slate-800 rounded-xl text-sm text-white placeholder-slate-500 focus:bg-slate-950 focus:outline-none focus:ring-2 focus:ring-cyan-500/25 focus:border-cyan-400 transition-all">
+                                <button type="button" data-toggle-password="reg-confirm-password" aria-label="Toggle password visibility"
+                                    class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-slate-500 hover:text-cyan-400 transition-colors">
+                                    <i data-lucide="eye" class="w-4 h-4"></i>
+                                </button>
+                            </div>
+                            <p id="reg-confirm-error" class="hidden text-xs text-rose-400 mt-1.5"></p>
+                        </div>
+
+                        <!-- Submit Button -->
+                        <button type="submit" id="register-submit-btn"
+                            class="w-full mt-2 py-3 px-4 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 active:scale-[0.99] text-slate-950 font-bold text-sm rounded-xl shadow-lg shadow-cyan-500/20 transition-all flex items-center justify-center gap-2">
+                            <span>Register &amp; Generate Token</span>
+                            <i data-lucide="user-plus" class="w-4 h-4"></i>
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- 2. DEVELOPER DASHBOARD VIEW                -->
+        <!-- ========================================== -->
+        <div id="dashboard-view" class="hidden w-full max-w-5xl space-y-6 animate-slide-up">
+
+            <!-- Main Developer Profile Card -->
+            <div class="bg-cyber-surface/90 backdrop-blur-xl rounded-2xl shadow-2xl shadow-black/60 border border-slate-800 overflow-hidden">
+                <!-- Cyber Cover Banner -->
+                <div class="h-32 sm:h-40 bg-gradient-to-r from-slate-950 via-indigo-950 to-cyan-950 relative border-b border-slate-800/80">
+                    <div class="absolute inset-0 opacity-20" style="background-image: radial-gradient(#22d3ee 1px, transparent 1px); background-size: 18px 18px;"></div>
+                    <div class="absolute top-4 left-6 flex items-center gap-2">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-mono font-bold bg-slate-950/80 text-cyan-400 border border-cyan-500/30">
+                            NODE: <span id="profile-region-tag">UP__83</span>
+                        </span>
+                    </div>
+                    <div class="absolute top-4 right-4 sm:right-6 flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 backdrop-blur-md">
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            Authenticated
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Profile Header & Bio -->
+                <div class="px-6 sm:px-8 pb-7">
+                    <div class="flex flex-col md:flex-row md:items-end justify-between -mt-12 sm:-mt-14 mb-6 gap-4">
+                        <div class="flex flex-col sm:flex-row sm:items-end gap-4">
+                            <!-- Avatar Initials -->
+                            <div id="profile-avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl bg-gradient-to-br from-cyan-500 to-indigo-600 text-slate-950 border-4 border-cyber-surface shadow-xl shadow-cyan-500/20 flex items-center justify-center text-3xl sm:text-4xl font-mono font-extrabold tracking-tight">
+                                V
+                            </div>
+                            <div class="pb-1">
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <h1 id="profile-display-name" class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Vinay</h1>
+                                    <span class="px-2.5 py-0.5 text-xs font-mono font-semibold rounded-md bg-cyan-500/10 text-cyan-300 border border-cyan-500/30">DEV // ADMIN</span>
+                                </div>
+                                <p id="profile-role-text" class="text-xs sm:text-sm font-medium text-indigo-300 mt-1">
+                                    BTech AI&amp;ML | CSE Student &amp; Full-Stack Developer
+                                </p>
+                                <p id="profile-display-email" class="text-xs font-mono text-slate-400 flex items-center gap-1.5 mt-1">
+                                    <i data-lucide="mail" class="w-3.5 h-3.5 text-cyan-400"></i>
+                                    <span>vinay@studytracker.dev</span>
+                                </p>
+                            </div>
+                        </div>
+
+                        <!-- Profile Action Buttons -->
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <button type="button" id="toggle-edit-profile-btn" class="px-4 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-mono font-bold transition-all flex items-center gap-1.5 shadow-md shadow-cyan-500/20">
+                                <i data-lucide="sliders" class="w-3.5 h-3.5"></i>
+                                <span>Edit Profile</span>
+                            </button>
+                            <button type="button" id="dashboard-logout-btn" class="px-4 py-2.5 rounded-xl border border-slate-700 bg-slate-900 hover:bg-rose-500/15 hover:text-rose-300 hover:border-rose-500/40 text-slate-300 text-xs font-mono font-semibold transition-all flex items-center gap-1.5">
+                                <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+                                <span>Sign Out</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Bio & Tech Stack Badges -->
+                    <div class="p-4 sm:p-5 rounded-xl bg-slate-950/70 border border-slate-800/90 space-y-3">
+                        <p id="profile-bio-text" class="text-sm text-slate-300 leading-relaxed">
+                            Building AI-Powered Study &amp; Course Progress Tracker APIs and full-stack web apps with Node.js, Express v5, MongoDB, and Tailwind CSS.
+                        </p>
+                        <div id="profile-stack-tags" class="flex flex-wrap gap-2 pt-1">
+                            <!-- Populated dynamically via JS -->
+                        </div>
+                    </div>
+
+                    <!-- EDIT PROFILE DRAWER (Hidden until Edit clicked) -->
+                    <form id="edit-profile-form" class="hidden mt-5 p-5 sm:p-6 rounded-2xl bg-slate-950 border border-cyan-500/30 space-y-4 animate-fade-in" novalidate>
+                        <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                            <h3 class="text-sm sm:text-base font-mono font-bold text-cyan-300 flex items-center gap-2">
+                                <i data-lucide="terminal" class="w-4 h-4"></i>
+                                <span>Modify Developer Metadata</span>
+                            </h3>
+                            <button type="button" id="cancel-edit-btn" class="text-xs font-mono text-slate-400 hover:text-white">ESC / Close</button>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label for="edit-name" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Display Name</label>
+                                <input type="text" id="edit-name" required
+                                    class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400">
+                                <p id="edit-name-error" class="hidden text-xs text-rose-400 mt-1"></p>
+                            </div>
+                            <div>
+                                <label for="edit-region" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Regional Tag</label>
+                                <input type="text" id="edit-region" placeholder="UP__83"
+                                    class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono text-cyan-300 focus:outline-none focus:border-cyan-400">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="edit-role" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Academic / Developer Role</label>
+                            <input type="text" id="edit-role"
+                                class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400">
+                        </div>
+
+                        <div>
+                            <label for="edit-stack" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Tech Stack Tags (Comma-Separated)</label>
+                            <input type="text" id="edit-stack" placeholder="Node.js, Express v5, MongoDB, JWT, Tailwind CSS"
+                                class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm font-mono text-slate-200 focus:outline-none focus:border-cyan-400">
+                        </div>
+
+                        <div>
+                            <label for="edit-bio" class="block text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-400 mb-1.5">Developer Bio</label>
+                            <textarea id="edit-bio" rows="2"
+                                class="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:border-cyan-400"></textarea>
+                        </div>
+
+                        <div class="flex items-center justify-end gap-2.5 pt-2">
+                            <button type="button" id="cancel-edit-footer-btn" class="px-4 py-2 rounded-xl border border-slate-700 bg-slate-900 hover:bg-slate-800 text-slate-300 text-xs font-mono font-semibold">
+                                Cancel
+                            </button>
+                            <button type="submit" class="px-5 py-2 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-mono font-bold shadow-md flex items-center gap-1.5">
+                                <i data-lucide="save" class="w-3.5 h-3.5"></i>
+                                <span>Commit Changes</span>
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Middle Grid: Active Projects & JWT Session Inspector -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+
+                <!-- Left 7 Cols: Active Repositories & Builds -->
+                <div class="lg:col-span-7 bg-cyber-surface/90 backdrop-blur-xl rounded-2xl border border-slate-800 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-mono font-bold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                                <i data-lucide="folder-git-2" class="w-4 h-4"></i>
+                                <span>Active Workspace Projects</span>
+                            </h2>
+                            <span class="text-xs font-mono text-slate-400">4 Repositories</span>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <!-- Project 1 -->
+                            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-cyan-500/40 transition-all group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="font-mono font-bold text-sm text-white group-hover:text-cyan-300 transition-colors">study-tracker-pro</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">API v5</span>
+                                </div>
+                                <p class="text-xs text-slate-400 leading-relaxed mb-3">AI-Powered Study &amp; Course Progress Tracker with Express v5, MongoDB &amp; JWT Auth.</p>
+                                <div class="flex items-center justify-between text-[11px] font-mono text-slate-500">
+                                    <span>Node.js • MongoDB</span>
+                                    <span class="text-cyan-400">94% Ready</span>
+                                </div>
+                            </div>
+
+                            <!-- Project 2 -->
+                            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-indigo-500/40 transition-all group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="font-mono font-bold text-sm text-white group-hover:text-indigo-300 transition-colors">Terminal Emulator</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">CLI UI</span>
+                                </div>
+                                <p class="text-xs text-slate-400 leading-relaxed mb-3">Browser-based command shell simulation with custom command parsing &amp; themes.</p>
+                                <div class="flex items-center justify-between text-[11px] font-mono text-slate-500">
+                                    <span>JS ES6+ • CSS</span>
+                                    <span class="text-indigo-400">Live Build</span>
+                                </div>
+                            </div>
+
+                            <!-- Project 3 -->
+                            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-cyan-500/40 transition-all group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="font-mono font-bold text-sm text-white group-hover:text-cyan-300 transition-colors">Weather Dashboard</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/25">REST</span>
+                                </div>
+                                <p class="text-xs text-slate-400 leading-relaxed mb-3">Real-time meteorological telemetry &amp; forecast visualization with responsive cards.</p>
+                                <div class="flex items-center justify-between text-[11px] font-mono text-slate-500">
+                                    <span>Fetch API • Tailwind</span>
+                                    <span class="text-cyan-400">v2.1</span>
+                                </div>
+                            </div>
+
+                            <!-- Project 4 -->
+                            <div class="p-4 rounded-xl bg-slate-950/80 border border-slate-800 hover:border-violet-500/40 transition-all group">
+                                <div class="flex items-center justify-between mb-1.5">
+                                    <span class="font-mono font-bold text-sm text-white group-hover:text-violet-300 transition-colors">IndiaV</span>
+                                    <span class="px-2 py-0.5 text-[10px] font-mono rounded bg-violet-500/15 text-violet-300 border border-violet-500/25">FULLSTACK</span>
+                                </div>
+                                <p class="text-xs text-slate-400 leading-relaxed mb-3">Regional digital platform &amp; civic utility explorer engineered for fast mobile UX.</p>
+                                <div class="flex items-center justify-between text-[11px] font-mono text-slate-500">
+                                    <span>Full-Stack • UP__83</span>
+                                    <span class="text-violet-400">Active</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-4 pt-3 border-t border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-slate-400">
+                        <span>Account ID: <strong id="profile-user-id" class="text-slate-200">USR-UP83-01</strong></span>
+                        <span>Last Auth: <strong id="profile-last-login" class="text-cyan-300">Just now</strong></span>
+                    </div>
+                </div>
+
+                <!-- Right 5 Cols: JWT Session Token & SHA-256 Inspector -->
+                <div class="lg:col-span-5 bg-cyber-surface/90 backdrop-blur-xl rounded-2xl border border-slate-800 p-6 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <h2 class="text-sm font-mono font-bold uppercase tracking-wider text-indigo-400 flex items-center gap-2">
+                                <i data-lucide="shield-alert" class="w-4 h-4"></i>
+                                <span>Session Token Inspector</span>
+                            </h2>
+                            <button type="button" id="copy-jwt-btn" class="text-xs font-mono px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-cyan-300 border border-slate-700 flex items-center gap-1 transition-colors">
+                                <i data-lucide="copy" class="w-3 h-3"></i>
+                                <span>Copy JWT</span>
+                            </button>
+                        </div>
+
+                        <!-- Simulated JWT String -->
+                        <div class="mb-3">
+                            <span class="block text-[11px] font-mono text-slate-400 mb-1">Bearer Token (HS256 Simulated):</span>
+                            <div id="jwt-token-display" class="p-2.5 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-cyan-300 break-all leading-relaxed max-h-20 overflow-y-auto">
+                                eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
+                            </div>
+                        </div>
+
+                        <!-- Decoded JWT Payload -->
+                        <div class="mb-3">
+                            <span class="block text-[11px] font-mono text-slate-400 mb-1">Decoded Payload &amp; SHA-256 Digest:</span>
+                            <pre id="jwt-payload-display" class="p-3 rounded-xl bg-slate-950 border border-slate-800 font-mono text-[11px] text-emerald-300 overflow-x-auto leading-relaxed"></pre>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-t border-slate-800/80 flex items-center justify-between text-[11px] font-mono text-slate-400">
+                        <span>Algorithm: <span class="text-white">SHA-256 / JWT</span></span>
+                        <span>Expires: <span id="jwt-expiry-display" class="text-amber-300">24h</span></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Collapsible Backend Integration Blueprint (Node.js + Express v5 + MongoDB + JWT + bcryptjs) -->
+            <div class="bg-cyber-surface/90 backdrop-blur-xl rounded-2xl border border-slate-800 overflow-hidden">
+                <button type="button" id="toggle-blueprint-btn" class="w-full px-6 py-4 flex items-center justify-between text-left hover:bg-slate-900/50 transition-colors">
+                    <div class="flex items-center gap-3">
+                        <div class="w-8 h-8 rounded-lg bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center">
+                            <i data-lucide="server" class="w-4 h-4"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm sm:text-base font-mono font-bold text-white">
+                                Backend Integration Blueprint <span class="text-cyan-400">(Node.js + Express v5 + MongoDB + JWT + bcryptjs)</span>
+                            </h3>
+                            <p class="text-xs text-slate-400">Click to expand &amp; copy production-ready server-side auth routes for your VS Code backend</p>
+                        </div>
+                    </div>
+                    <i id="blueprint-chevron" data-lucide="chevron-down" class="w-5 h-5 text-slate-400 transition-transform duration-200"></i>
+                </button>
+
+                <div id="blueprint-panel" class="hidden border-t border-slate-800 p-6 bg-slate-950/70 space-y-4 animate-fade-in">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex items-center gap-2 text-xs font-mono text-slate-300">
+                            <span class="px-2 py-0.5 rounded bg-slate-800 text-cyan-300">routes/auth.routes.js</span>
+                            <span class="text-slate-500">// Compatible with Express v5 async error handling</span>
+                        </div>
+                        <button type="button" id="copy-blueprint-btn" class="px-3 py-1.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 text-xs font-mono font-semibold flex items-center gap-1.5 transition-all">
+                            <i data-lucide="clipboard-copy" class="w-3.5 h-3.5"></i>
+                            <span>Copy Server Code</span>
+                        </button>
+                    </div>
+
+                    <pre id="backend-blueprint-code" class="p-4 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs text-slate-200 overflow-x-auto leading-relaxed">import express from 'express';
+import bcrypt from 'bcryptjs';
+import jwt from 'jsonwebtoken';
+import User from '../models/User.js'; // Mongoose schema: { name, email, password, role, regionTag }
+
+const router = express.Router();
+
+// Helper: Sign JWT Token
+const generateToken = (user) =&gt; {
+  return jwt.sign(
+    { id: user._id, email: user.email, regionTag: user.regionTag || 'UP__83' },
+    process.env.JWT_SECRET,
+    { expiresIn: '7d' }
+  );
+};
+
+// @route   POST /api/auth/register
+// @desc    Register a new developer user with bcryptjs password hashing
+router.post('/register', async (req, res) =&gt; {
+  const { name, email, password, role, regionTag } = req.body;
+
+  const existingUser = await User.findOne({ email: email.toLowerCase() });
+  if (existingUser) {
+    return res.status(409).json({ success: false, message: 'Email already registered' });
+  }
+
+  const salt = await bcrypt.genSalt(12);
+  const hashedPassword = await bcrypt.hash(password, salt);
+
+  const user = await User.create({
+    name,
+    email: email.toLowerCase(),
+    password: hashedPassword,
+    role: role || 'BTech AI&amp;ML | CSE Student &amp; Full-Stack Developer',
+    regionTag: regionTag || 'UP__83'
+  });
+
+  const token = generateToken(user);
+  res.status(201).json({
+    success: true,
+    token,
+    user: { id: user._id, name: user.name, email: user.email, role: user.role, regionTag: user.regionTag }
+  });
+});
+
+// @route   POST /api/auth/login
+// @desc    Authenticate user &amp; issue JWT token
+router.post('/login', async (req, res) =&gt; {
+  const { email, password } = req.body;
+
+  const user = await User.findOne({ email: email.toLowerCase() }).select('+password');
+  if (!user || !(await bcrypt.compare(password, user.password))) {
+    return res.status(401).json({ success: false, message: 'Invalid credentials' });
+  }
+
+  const token = generateToken(user);
+  res.status(200).json({
+    success: true,
+    token,
+    user: { id: user._id, name: user.name, email: user.email, role: user.role, regionTag: user.regionTag }
+  });
+});
+
+export default router;</pre>
+                </div>
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="w-full py-5 px-4 border-t border-slate-900/80 text-center text-xs font-mono text-slate-500">
+        <p>VinayAuth // DevPortal [UP__83] &bull; Node.js / Express v5 / MongoDB / JWT Ready</p>
+    </footer>
+
+    <!-- Application Logic -->
+    <script>
+        /**
+         * VinayAuth // DevPortal
+         * Self-contained client-side authentication & developer workspace.
+         * Features:
+         * - Web Crypto API SHA-256 password digest generation
+         * - Simulated HS256 JWT token generation & payload inspection
+         * - localStorage persistence with pre-seeded Vinay developer profile
+         * - Real-time validation, password strength meter, and copyable Express v5 backend blueprint
+         */
+        document.addEventListener('DOMContentLoaded', async () => {
+            lucide.createIcons();
+
+            const STORAGE_KEYS = {
+                USERS: 'vinayauth_users_v1',
+                SESSION: 'vinayauth_session_v1'
+            };
+
+            const DEFAULT_VINAY_PASSWORD = 'Vinay@UP83_Dev2026!';
+
+            // ==========================================
+            // 1. CRYPTO & JWT SIMULATION HELPERS
+            // ==========================================
+
+            /**
+             * Computes a real SHA-256 hex digest using the browser Web Crypto API
+             */
+            async function sha256Hex(plainText) {
+                if (window.crypto && window.crypto.subtle) {
+                    const encoder = new TextEncoder();
+                    const data = encoder.encode(plainText);
+                    const hashBuffer = await window.crypto.subtle.digest('SHA-256', data);
+                    return Array.from(new Uint8Array(hashBuffer))
+                        .map(b => b.toString(16).padStart(2, '0'))
+                        .join('');
+                }
+                // Fallback deterministic hash if opened in a non-secure context
+                let hash = 0;
+                for (let i = 0; i < plainText.length; i++) {
+                    hash = ((hash << 5) - hash) + plainText.charCodeAt(i);
+                    hash |= 0;
+                }
+                return 'fallback_sha256_' + Math.abs(hash).toString(16).padStart(16, '0');
+            }
+
+            /**
+             * Base64URL encodes a JSON object for JWT header/payload construction
+             */
+            function base64UrlEncode(obj) {
+                const jsonStr = JSON.stringify(obj);
+                const base64 = btoa(unescape(encodeURIComponent(jsonStr)));
+                return base64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+            }
+
+            /**
+             * Generates a realistic JWT-formatted token for session preview
+             */
+            async function createSimulatedJWT(user) {
+                const iat = Math.floor(Date.now() / 1000);
+                const exp = iat + 86400; // 24 hours
+                const header = { alg: 'HS256', typ: 'JWT' };
+                const payload = {
+                    sub: user.id,
+                    name: user.name,
+                    email: user.email,
+                    role: user.role,
+                    regionTag: user.regionTag || 'UP__83',
+                    iat,
+                    exp
+                };
+
+                const encodedHeader = base64UrlEncode(header);
+                const encodedPayload = base64UrlEncode(payload);
+                const signatureDigest = await sha256Hex(`${encodedHeader}.${encodedPayload}.UP__83_SECRET`);
+                const signature = signatureDigest.slice(0, 43);
+
+                return {
+                    token: `${encodedHeader}.${encodedPayload}.${signature}`,
+                    payload
+                };
+            }
+
+            // ==========================================
+            // 2. SEED DATA & LOCALSTORAGE PERSISTENCE
+            // ==========================================
+
+            async function getDefaultSeedUsers() {
+                const hashedVinayPass = await sha256Hex(DEFAULT_VINAY_PASSWORD);
+                return [
+                    {
+                        id: 'USR-UP83-01',
+                        name: 'Vinay',
+                        email: 'vinay@studytracker.dev',
+                        passwordHash: hashedVinayPass,
+                        role: 'BTech AI&ML | CSE Student & Full-Stack Developer',
+                        regionTag: 'UP__83',
+                        bio: 'Building AI-Powered Study & Course Progress Tracker APIs and full-stack web apps with Node.js, Express v5, MongoDB, and Tailwind CSS.',
+                        stack: ['Node.js', 'Express v5', 'MongoDB', 'JWT', 'bcryptjs', 'Tailwind CSS', 'AI & ML'],
+                        createdAt: 'Dec 2026',
+                        lastLogin: 'Just now'
+                    }
+                ];
+            }
+
+            async function loadUsers() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEYS.USERS);
+                    if (raw) {
+                        const parsed = JSON.parse(raw);
+                        if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+                    }
+                } catch (err) {
+                    console.warn('localStorage read fallback:', err);
+                }
+                const seeded = await getDefaultSeedUsers();
+                saveUsers(seeded);
+                return seeded;
+            }
+
+            function saveUsers(usersList) {
+                try {
+                    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(usersList));
+                } catch (err) {
+                    console.warn('localStorage write error:', err);
+                }
+            }
+
+            function saveSession(sessionObj) {
+                try {
+                    if (sessionObj) {
+                        localStorage.setItem(STORAGE_KEYS.SESSION, JSON.stringify(sessionObj));
+                    } else {
+                        localStorage.removeItem(STORAGE_KEYS.SESSION);
+                    }
+                } catch (err) {
+                    console.warn('Session storage error:', err);
+                }
+            }
+
+            function loadSession() {
+                try {
+                    const raw = localStorage.getItem(STORAGE_KEYS.SESSION);
+                    return raw ? JSON.parse(raw) : null;
+                } catch {
+                    return null;
+                }
+            }
+
+            // Application State
+            const state = {
+                users: await loadUsers(),
+                currentSession: loadSession(), // { userId, token, payload }
+                authMode: 'login'
+            };
+
+            // ==========================================
+            // 3. DOM ELEMENT REFERENCES
+            // ==========================================
+            const els = {
+                authView: document.getElementById('auth-view'),
+                dashboardView: document.getElementById('dashboard-view'),
+
+                headerDemoBadge: document.getElementById('header-demo-badge'),
+                fillDemoBtn: document.getElementById('fill-demo-btn'),
+                headerUserActions: document.getElementById('header-user-actions'),
+                headerUserGreeting: document.getElementById('header-user-greeting'),
+                headerLogoutBtn: document.getElementById('header-logout-btn'),
+
+                tabLogin: document.getElementById('tab-login'),
+                tabRegister: document.getElementById('tab-register'),
+                authBanner: document.getElementById('auth-banner'),
+                authBannerIcon: document.getElementById('auth-banner-icon'),
+                authBannerText: document.getElementById('auth-banner-text'),
+
+                loginForm: document.getElementById('login-form'),
+                loginEmail: document.getElementById('login-email'),
+                loginPassword: document.getElementById('login-password'),
+                loginEmailError: document.getElementById('login-email-error'),
+                loginPasswordError: document.getElementById('login-password-error'),
+                forgotPasswordBtn: document.getElementById('forgot-password-btn'),
+                resetStorageBtn: document.getElementById('reset-storage-btn'),
+
+                registerForm: document.getElementById('register-form'),
+                regName: document.getElementById('reg-name'),
+                regEmail: document.getElementById('reg-email'),
+                regPassword: document.getElementById('reg-password'),
+                regConfirmPassword: document.getElementById('reg-confirm-password'),
+                regNameError: document.getElementById('reg-name-error'),
+                regEmailError: document.getElementById('reg-email-error'),
+                regPasswordError: document.getElementById('reg-password-error'),
+                regConfirmError: document.getElementById('reg-confirm-error'),
+
+                strengthLabel: document.getElementById('strength-label'),
+                strengthBars: [
+                    document.getElementById('strength-bar-1'),
+                    document.getElementById('strength-bar-2'),
+                    document.getElementById('strength-bar-3'),
+                    document.getElementById('strength-bar-4')
+                ],
+                reqLength: document.getElementById('req-length'),
+                reqUpper: document.getElementById('req-upper'),
+                reqNumber: document.getElementById('req-number'),
+                reqSpecial: document.getElementById('req-special'),
+
+                // Dashboard elements
+                profileAvatar: document.getElementById('profile-avatar'),
+                profileRegionTag: document.getElementById('profile-region-tag'),
+                profileDisplayName: document.getElementById('profile-display-name'),
+                profileRoleText: document.getElementById('profile-role-text'),
+                profileDisplayEmail: document.getElementById('profile-display-email').querySelector('span'),
+                profileBioText: document.getElementById('profile-bio-text'),
+                profileStackTags: document.getElementById('profile-stack-tags'),
+                profileUserId: document.getElementById('profile-user-id'),
+                profileLastLogin: document.getElementById('profile-last-login'),
+                dashboardLogoutBtn: document.getElementById('dashboard-logout-btn'),
+
+                // Edit Profile Form
+                toggleEditProfileBtn: document.getElementById('toggle-edit-profile-btn'),
+                editProfileForm: document.getElementById('edit-profile-form'),
+                cancelEditBtn: document.getElementById('cancel-edit-btn'),
+                cancelEditFooterBtn: document.getElementById('cancel-edit-footer-btn'),
+                editName: document.getElementById('edit-name'),
+                editRegion: document.getElementById('edit-region'),
+                editRole: document.getElementById('edit-role'),
+                editStack: document.getElementById('edit-stack'),
+                editBio: document.getElementById('edit-bio'),
+                editNameError: document.getElementById('edit-name-error'),
+
+                // JWT Inspector
+                jwtTokenDisplay: document.getElementById('jwt-token-display'),
+                jwtPayloadDisplay: document.getElementById('jwt-payload-display'),
+                jwtExpiryDisplay: document.getElementById('jwt-expiry-display'),
+                copyJwtBtn: document.getElementById('copy-jwt-btn'),
+
+                // Blueprint Drawer
+                toggleBlueprintBtn: document.getElementById('toggle-blueprint-btn'),
+                blueprintChevron: document.getElementById('blueprint-chevron'),
+                blueprintPanel: document.getElementById('blueprint-panel'),
+                copyBlueprintBtn: document.getElementById('copy-blueprint-btn'),
+                backendBlueprintCode: document.getElementById('backend-blueprint-code'),
+
+                toastContainer: document.getElementById('toast-container')
+            };
+
+            // ==========================================
+            // 4. UI FEEDBACK & CLIPBOARD UTILITIES
+            // ==========================================
+
+            function showToast(message, type = 'success') {
+                const toast = document.createElement('div');
+                const styles = {
+                    success: 'bg-slate-900/95 text-cyan-300 border-cyan-500/40',
+                    error: 'bg-rose-950/95 text-rose-200 border-rose-500/50',
+                    info: 'bg-indigo-950/95 text-indigo-200 border-indigo-500/40'
+                };
+                const icons = {
+                    success: 'check-circle-2',
+                    error: 'alert-triangle',
+                    info: 'terminal'
+                };
+
+                toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-xl border shadow-xl backdrop-blur-md text-xs sm:text-sm font-mono animate-slide-up ${styles[type] || styles.success}`;
+                toast.innerHTML = `
+                    <i data-lucide="${icons[type] || 'info'}" class="w-4 h-4 shrink-0"></i>
+                    <span class="flex-1">${escapeHTML(message)}</span>
+                `;
+                els.toastContainer.appendChild(toast);
+                lucide.createIcons({ root: toast });
+
+                setTimeout(() => {
+                    toast.style.opacity = '0';
+                    toast.style.transform = 'translateY(-8px)';
+                    toast.style.transition = 'all 0.25s ease';
+                    setTimeout(() => toast.remove(), 250);
+                }, 3600);
+            }
+
+            /**
+             * Copies text reliably inside iFrames or local browsers
+             */
+            function copyTextToClipboard(text, successMsg) {
+                const textarea = document.createElement('textarea');
+                textarea.value = text;
+                textarea.style.position = 'fixed';
+                textarea.style.opacity = '0';
+                document.body.appendChild(textarea);
+                textarea.select();
+                try {
+                    document.execCommand('copy');
+                    showToast(successMsg, 'success');
+                } catch {
+                    showToast('Unable to copy automatically. Please select and copy manually.', 'error');
+                } finally {
+                    document.body.removeChild(textarea);
+                }
+            }
+
+            function setAuthBanner(message, type = 'error') {
+                if (!message) {
+                    els.authBanner.classList.add('hidden');
+                    return;
+                }
+                els.authBanner.className = 'mb-5 p-3.5 rounded-xl text-xs sm:text-sm flex items-start gap-2.5 animate-fade-in border';
+                if (type === 'error') {
+                    els.authBanner.classList.add('bg-rose-950/60', 'text-rose-300', 'border-rose-500/40');
+                    els.authBannerIcon.setAttribute('data-lucide', 'alert-circle');
+                } else if (type === 'success') {
+                    els.authBanner.classList.add('bg-emerald-950/60', 'text-emerald-300', 'border-emerald-500/40');
+                    els.authBannerIcon.setAttribute('data-lucide', 'check-circle-2');
+                } else {
+                    els.authBanner.classList.add('bg-cyan-950/60', 'text-cyan-200', 'border-cyan-500/40');
+                    els.authBannerIcon.setAttribute('data-lucide', 'terminal');
+                }
+                els.authBannerText.textContent = message;
+                lucide.createIcons({ root: els.authBanner });
+            }
+
+            function setFieldError(inputEl, errorEl, message) {
+                if (message) {
+                    inputEl.classList.add('border-rose-500', 'focus:border-rose-400');
+                    inputEl.classList.remove('border-slate-800', 'focus:border-cyan-400');
+                    errorEl.textContent = message;
+                    errorEl.classList.remove('hidden');
+                } else {
+                    inputEl.classList.remove('border-rose-500', 'focus:border-rose-400');
+                    inputEl.classList.add('border-slate-800', 'focus:border-cyan-400');
+                    errorEl.textContent = '';
+                    errorEl.classList.add('hidden');
+                }
+            }
+
+            function clearAllErrors() {
+                setAuthBanner(null);
+                setFieldError(els.loginEmail, els.loginEmailError, '');
+                setFieldError(els.loginPassword, els.loginPasswordError, '');
+                setFieldError(els.regName, els.regNameError, '');
+                setFieldError(els.regEmail, els.regEmailError, '');
+                setFieldError(els.regPassword, els.regPasswordError, '');
+                setFieldError(els.regConfirmPassword, els.regConfirmError, '');
+            }
+
+            function isValidEmail(email) {
+                return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+            }
+
+            function getInitials(name) {
+                return name
+                    .trim()
+                    .split(/\s+/)
+                    .slice(0, 2)
+                    .map(p => p[0]?.toUpperCase() || '')
+                    .join('') || 'V';
+            }
+
+            function escapeHTML(str) {
+                const div = document.createElement('div');
+                div.textContent = str;
+                return div.innerHTML;
+            }
+
+            // ==========================================
+            // 5. NAVIGATION & RENDERING
+            // ==========================================
+
+            function switchAuthTab(mode) {
+                state.authMode = mode;
+                clearAllErrors();
+                if (mode === 'login') {
+                    els.tabLogin.className = 'py-2.5 text-xs sm:text-sm font-mono font-semibold rounded-xl transition-all bg-slate-900 text-cyan-400 border border-cyan-500/30 shadow-sm';
+                    els.tabRegister.className = 'py-2.5 text-xs sm:text-sm font-mono font-semibold rounded-xl transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+                    els.loginForm.classList.remove('hidden');
+                    els.registerForm.classList.add('hidden');
+                } else {
+                    els.tabRegister.className = 'py-2.5 text-xs sm:text-sm font-mono font-semibold rounded-xl transition-all bg-slate-900 text-cyan-400 border border-cyan-500/30 shadow-sm';
+                    els.tabLogin.className = 'py-2.5 text-xs sm:text-sm font-mono font-semibold rounded-xl transition-all text-slate-400 hover:text-slate-200 border border-transparent';
+                    els.registerForm.classList.remove('hidden');
+                    els.loginForm.classList.add('hidden');
+                }
+            }
+
+            function renderView() {
+                const activeUser = state.currentSession
+                    ? state.users.find(u => u.id === state.currentSession.userId)
+                    : null;
+
+                if (activeUser && state.currentSession) {
+                    els.authView.classList.add('hidden');
+                    els.dashboardView.classList.remove('hidden');
+                    els.headerDemoBadge.classList.add('hidden');
+                    els.headerUserActions.classList.remove('hidden');
+                    els.headerUserActions.classList.add('flex');
+
+                    els.headerUserGreeting.textContent = `${activeUser.name} [${activeUser.regionTag || 'UP__83'}]`;
+                    els.profileAvatar.textContent = getInitials(activeUser.name);
+                    els.profileRegionTag.textContent = activeUser.regionTag || 'UP__83';
+                    els.profileDisplayName.textContent = activeUser.name;
+                    els.profileRoleText.textContent = activeUser.role || 'Full-Stack Developer';
+                    els.profileDisplayEmail.textContent = activeUser.email;
+                    els.profileBioText.textContent = activeUser.bio || '';
+                    els.profileUserId.textContent = activeUser.id;
+                    els.profileLastLogin.textContent = activeUser.lastLogin || 'Just now';
+
+                    // Render Tech Stack Tags
+                    const tags = Array.isArray(activeUser.stack) && activeUser.stack.length > 0
+                        ? activeUser.stack
+                        : ['Node.js', 'Express v5', 'MongoDB', 'Tailwind CSS'];
+
+                    els.profileStackTags.innerHTML = tags.map(tag => `
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-mono bg-indigo-500/10 text-cyan-300 border border-indigo-500/25">
+                            #${escapeHTML(tag)}
+                        </span>
+                    `).join('');
+
+                    // Populate JWT Inspector
+                    els.jwtTokenDisplay.textContent = state.currentSession.token;
+                    const inspectorPayload = {
+                        ...state.currentSession.payload,
+                        passwordHashPreview: activeUser.passwordHash.slice(0, 20) + '...'
+                    };
+                    els.jwtPayloadDisplay.textContent = JSON.stringify(inspectorPayload, null, 2);
+
+                    const expDate = new Date(state.currentSession.payload.exp * 1000);
+                    els.jwtExpiryDisplay.textContent = expDate.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' (+24h)';
+                } else {
+                    state.currentSession = null;
+                    saveSession(null);
+                    els.dashboardView.classList.add('hidden');
+                    els.authView.classList.remove('hidden');
+                    els.headerDemoBadge.classList.remove('hidden');
+                    els.headerUserActions.classList.add('hidden');
+                    els.headerUserActions.classList.remove('flex');
+                    els.editProfileForm.classList.add('hidden');
+                }
+            }
+
+            // ==========================================
+            // 6. PASSWORD VISIBILITY & STRENGTH METER
+            // ==========================================
+
+            document.querySelectorAll('[data-toggle-password]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const targetId = btn.getAttribute('data-toggle-password');
+                    const input = document.getElementById(targetId);
+                    if (!input) return;
+                    const isPass = input.type === 'password';
+                    input.type = isPass ? 'text' : 'password';
+                    btn.innerHTML = `<i data-lucide="${isPass ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+                    lucide.createIcons({ root: btn });
+                });
+            });
+
+            function evaluatePasswordStrength(password) {
+                const checks = {
+                    length: password.length >= 8,
+                    upper: /[A-Z]/.test(password),
+                    number: /[0-9]/.test(password),
+                    special: /[^A-Za-z0-9]/.test(password)
+                };
+
+                updateReqItem(els.reqLength, checks.length);
+                updateReqItem(els.reqUpper, checks.upper);
+                updateReqItem(els.reqNumber, checks.number);
+                updateReqItem(els.reqSpecial, checks.special);
+
+                const score = Object.values(checks).filter(Boolean).length;
+                const levels = [
+                    { label: 'IDLE', bar: 'bg-slate-800', text: 'text-slate-500' },
+                    { label: 'WEAK', bar: 'bg-rose-500', text: 'text-rose-400' },
+                    { label: 'FAIR', bar: 'bg-amber-500', text: 'text-amber-400' },
+                    { label: 'STRONG', bar: 'bg-cyan-400', text: 'text-cyan-400' },
+                    { label: 'HARDENED', bar: 'bg-emerald-400', text: 'text-emerald-400' }
+                ];
+
+                const active = password.length === 0 ? levels[0] : levels[score];
+                els.strengthLabel.textContent = active.label;
+                els.strengthLabel.className = `font-semibold ${active.text}`;
+
+                els.strengthBars.forEach((bar, idx) => {
+                    bar.className = `h-full w-1/4 transition-all duration-300 rounded-full ${
+                        password.length > 0 && idx < score ? active.bar : 'bg-slate-800'
+                    }`;
+                });
+
+                return { score, checks };
+            }
+
+            function updateReqItem(el, met) {
+                if (met) {
+                    el.className = 'flex items-center gap-1 text-emerald-400 font-medium';
+                    el.innerHTML = `<i data-lucide="check-circle-2" class="w-3 h-3"></i> ${el.textContent.trim()}`;
+                } else {
+                    el.className = 'flex items-center gap-1 text-slate-500';
+                    el.innerHTML = `<i data-lucide="circle" class="w-3 h-3"></i> ${el.textContent.trim()}`;
+                }
+                lucide.createIcons({ root: el });
+            }
+
+            els.regPassword.addEventListener('input', e => evaluatePasswordStrength(e.target.value));
+
+            // ==========================================
+            // 7. REGISTRATION & LOGIN HANDLERS
+            // ==========================================
+
+            els.registerForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearAllErrors();
+
+                const name = els.regName.value.trim();
+                const email = els.regEmail.value.trim().toLowerCase();
+                const password = els.regPassword.value;
+                const confirmPassword = els.regConfirmPassword.value;
+
+                let isValid = true;
+
+                if (name.length < 2) {
+                    setFieldError(els.regName, els.regNameError, 'Display name must be at least 2 characters.');
+                    isValid = false;
+                }
+                if (!email || !isValidEmail(email)) {
+                    setFieldError(els.regEmail, els.regEmailError, 'Please enter a valid developer email.');
+                    isValid = false;
+                } else if (state.users.some(u => u.email === email)) {
+                    setFieldError(els.regEmail, els.regEmailError, 'Email already registered in local directory.');
+                    isValid = false;
+                }
+
+                const { score } = evaluatePasswordStrength(password);
+                if (password.length < 8 || score < 3) {
+                    setFieldError(els.regPassword, els.regPasswordError, 'Use 8+ chars with uppercase, number, or symbol.');
+                    isValid = false;
+                }
+                if (password !== confirmPassword) {
+                    setFieldError(els.regConfirmPassword, els.regConfirmError, 'Passwords do not match.');
+                    isValid = false;
+                }
+
+                if (!isValid) {
+                    els.authView.classList.remove('animate-shake');
+                    void els.authView.offsetWidth;
+                    els.authView.classList.add('animate-shake');
+                    return;
+                }
+
+                const passwordHash = await sha256Hex(password);
+                const nowStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' Today';
+
+                const newUser = {
+                    id: `USR-UP83-${Math.floor(10 + Math.random() * 89)}`,
+                    name,
+                    email,
+                    passwordHash,
+                    role: 'Full-Stack Developer',
+                    regionTag: 'UP__83',
+                    bio: `Developer account provisioned for ${name}. Ready to build APIs with Node.js, Express v5, and MongoDB.`,
+                    stack: ['Node.js', 'Express v5', 'MongoDB', 'JWT', 'Tailwind CSS'],
+                    createdAt: nowStr,
+                    lastLogin: nowStr
+                };
+
+                state.users.push(newUser);
+                saveUsers(state.users);
+
+                const jwtObj = await createSimulatedJWT(newUser);
+                state.currentSession = {
+                    userId: newUser.id,
+                    token: jwtObj.token,
+                    payload: jwtObj.payload
+                };
+                saveSession(state.currentSession);
+
+                els.registerForm.reset();
+                evaluatePasswordStrength('');
+                renderView();
+                showToast(`Account provisioned for ${newUser.name}. JWT generated!`);
+            });
+
+            els.loginForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                clearAllErrors();
+
+                const email = els.loginEmail.value.trim().toLowerCase();
+                const password = els.loginPassword.value;
+
+                if (!email || !isValidEmail(email)) {
+                    setFieldError(els.loginEmail, els.loginEmailError, 'Enter a valid email address.');
+                    return;
+                }
+                if (!password) {
+                    setFieldError(els.loginPassword, els.loginPasswordError, 'Access password is required.');
+                    return;
+                }
+
+                const inputHash = await sha256Hex(password);
+                const matchedUser = state.users.find(u => u.email === email && u.passwordHash === inputHash);
+
+                if (!matchedUser) {
+                    setAuthBanner('Authentication failed: Invalid credentials. Click "Quick Fill Vinay\'s Profile" in the top bar for instant access.', 'error');
+                    els.authView.classList.remove('animate-shake');
+                    void els.authView.offsetWidth;
+                    els.authView.classList.add('animate-shake');
+                    return;
+                }
+
+                matchedUser.lastLogin = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + ' Today';
+                saveUsers(state.users);
+
+                const jwtObj = await createSimulatedJWT(matchedUser);
+                state.currentSession = {
+                    userId: matchedUser.id,
+                    token: jwtObj.token,
+                    payload: jwtObj.payload
+                };
+                saveSession(state.currentSession);
+
+                els.loginForm.reset();
+                renderView();
+                showToast(`Session initialized for ${matchedUser.name} [UP__83]`);
+            });
+
+            // ==========================================
+            // 8. PROFILE EDITING & WORKSPACE CONTROLS
+            // ==========================================
+
+            function openEditProfile() {
+                const activeUser = state.users.find(u => u.id === state.currentSession?.userId);
+                if (!activeUser) return;
+                els.editName.value = activeUser.name;
+                els.editRegion.value = activeUser.regionTag || 'UP__83';
+                els.editRole.value = activeUser.role || '';
+                els.editStack.value = (activeUser.stack || []).join(', ');
+                els.editBio.value = activeUser.bio || '';
+                setFieldError(els.editName, els.editNameError, '');
+                els.editProfileForm.classList.remove('hidden');
+            }
+
+            function closeEditProfile() {
+                els.editProfileForm.classList.add('hidden');
+            }
+
+            els.toggleEditProfileBtn.addEventListener('click', () => {
+                els.editProfileForm.classList.contains('hidden') ? openEditProfile() : closeEditProfile();
+            });
+            els.cancelEditBtn.addEventListener('click', closeEditProfile);
+            els.cancelEditFooterBtn.addEventListener('click', closeEditProfile);
+
+            els.editProfileForm.addEventListener('submit', async (e) => {
+                e.preventDefault();
+                const activeUser = state.users.find(u => u.id === state.currentSession?.userId);
+                if (!activeUser) return;
+
+                const newName = els.editName.value.trim();
+                if (newName.length < 2) {
+                    setFieldError(els.editName, els.editNameError, 'Display name must be at least 2 characters.');
+                    return;
+                }
+
+                activeUser.name = newName;
+                activeUser.regionTag = els.editRegion.value.trim() || 'UP__83';
+                activeUser.role = els.editRole.value.trim() || 'Full-Stack Developer';
+                activeUser.stack = els.editStack.value
+                    .split(',')
+                    .map(s => s.trim())
+                    .filter(Boolean);
+                activeUser.bio = els.editBio.value.trim();
+
+                saveUsers(state.users);
+
+                // Refresh JWT payload with updated metadata
+                const updatedJwt = await createSimulatedJWT(activeUser);
+                state.currentSession.token = updatedJwt.token;
+                state.currentSession.payload = updatedJwt.payload;
+                saveSession(state.currentSession);
+
+                closeEditProfile();
+                renderView();
+                showToast('Developer metadata & JWT claims updated.');
+            });
+
+            function handleLogout() {
+                const activeUser = state.users.find(u => u.id === state.currentSession?.userId);
+                state.currentSession = null;
+                saveSession(null);
+                switchAuthTab('login');
+                renderView();
+                showToast(`Disconnected ${activeUser?.name || 'Developer'} session.`, 'info');
+            }
+
+            els.headerLogoutBtn.addEventListener('click', handleLogout);
+            els.dashboardLogoutBtn.addEventListener('click', handleLogout);
+
+            // ==========================================
+            // 9. QUICK FILL, BLUEPRINT & COPY HANDLERS
+            // ==========================================
+
+            els.tabLogin.addEventListener('click', () => switchAuthTab('login'));
+            els.tabRegister.addEventListener('click', () => switchAuthTab('register'));
+
+            els.fillDemoBtn.addEventListener('click', () => {
+                switchAuthTab('login');
+                els.loginEmail.value = 'vinay@studytracker.dev';
+                els.loginPassword.value = DEFAULT_VINAY_PASSWORD;
+                setAuthBanner('Loaded Vinay\'s credentials (vinay@studytracker.dev). Click "Initialize Session" to enter.', 'info');
+            });
+
+            els.forgotPasswordBtn.addEventListener('click', () => {
+                setAuthBanner(`Demo Key: ${DEFAULT_VINAY_PASSWORD} (or click "Quick Fill Vinay's Profile" above).`, 'info');
+            });
+
+            els.resetStorageBtn.addEventListener('click', async () => {
+                localStorage.removeItem(STORAGE_KEYS.USERS);
+                localStorage.removeItem(STORAGE_KEYS.SESSION);
+                state.users = await loadUsers();
+                state.currentSession = null;
+                clearAllErrors();
+                showToast('Seed database restored to default Vinay profile.', 'info');
+            });
+
+            els.copyJwtBtn.addEventListener('click', () => {
+                if (state.currentSession?.token) {
+                    copyTextToClipboard(state.currentSession.token, 'Bearer JWT copied to clipboard!');
+                }
+            });
+
+            els.toggleBlueprintBtn.addEventListener('click', () => {
+                const isHidden = els.blueprintPanel.classList.toggle('hidden');
+                els.blueprintChevron.style.transform = isHidden ? 'rotate(0deg)' : 'rotate(180deg)';
+            });
+
+            els.copyBlueprintBtn.addEventListener('click', () => {
+                const codeText = els.backendBlueprintCode.textContent;
+                copyTextToClipboard(codeText, 'Express v5 + JWT auth routes copied!');
+            });
+
+            // Render initial view
+            renderView();
+        });
+    </script>
+</body>
+</html>
